@@ -105,15 +105,20 @@ export function AudioContextProvider({ children }: { children: React.ReactNode }
   }, []);
 
   const playVoice = useCallback(async () => {
-    if (state.voicePlayed || !audioContextRef.current) return;
+    console.log('[AudioContext] playVoice called, voicePlayed:', state.voicePlayed, 'audioContext:', !!audioContextRef.current);
+    if (state.voicePlayed || !audioContextRef.current) {
+      console.log('[AudioContext] playVoice skipped - voicePlayed:', state.voicePlayed, 'or no audioContext');
+      return;
+    }
 
     try {
+      console.log('[AudioContext] Starting voice playback...');
       // Bajar musica a 40%
       await fadeTo(0.16, 1000); // 40% de 0.4 = 0.16
 
       // TODO: Cargar y reproducir voz
       // Por ahora, solo simulamos
-
+      console.log('[AudioContext] Setting voicePlayed to true');
       setState(prev => ({ ...prev, voicePlayed: true }));
 
       // Esperar duracion de voz (8-15s promedio)
@@ -124,6 +129,7 @@ export function AudioContextProvider({ children }: { children: React.ReactNode }
 
       // Volver musica suavemente
       await fadeTo(0.4, 2000);
+      console.log('[AudioContext] Voice playback completed');
     } catch (error) {
       console.error('Error al reproducir voz:', error);
     }

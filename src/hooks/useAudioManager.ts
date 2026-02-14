@@ -19,7 +19,9 @@ export function useAudioManager(sceneId: string) {
     }
 
     // Acto V: Reproducir voz
+    console.log('[useAudioManager] sceneId:', sceneId, 'enabled:', state.enabled, 'voicePlayed:', state.voicePlayed);
     if (sceneId === 'final' && state.enabled && !state.voicePlayed) {
+      console.log('[useAudioManager] Calling playVoice() for final scene');
       playVoice();
     }
 

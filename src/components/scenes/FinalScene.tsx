@@ -12,13 +12,18 @@ export function FinalScene({ onEnterExplore }: { onEnterExplore: () => void }) {
   const { enterExploreMode } = useSceneManager();
 
   useEffect(() => {
-    console.log('[FinalScene] voicePlayed:', audioState.voicePlayed);
+    console.log('[FinalScene] voicePlayed changed:', audioState.voicePlayed, 'enabled:', audioState.enabled);
+
+    // Si la voz se reprodujo, mostrar botones con delay
     if (audioState.voicePlayed) {
+      console.log('[FinalScene] Showing buttons in 1s and 3s');
       const t1 = setTimeout(() => {
+        console.log('[FinalScene] Showing "Quedate" button');
         setShowButton(true);
       }, 1000);
 
       const t2 = setTimeout(() => {
+        console.log('[FinalScene] Showing "Hay mas..." button');
         setShowExploreButton(true);
       }, 3000);
 
@@ -27,7 +32,18 @@ export function FinalScene({ onEnterExplore }: { onEnterExplore: () => void }) {
         clearTimeout(t2);
       };
     }
-  }, [audioState.voicePlayed]);
+
+    // Fallback: si después de 5 segundos no hay voz, mostrar botones de todos modos
+    const fallbackTimer = setTimeout(() => {
+      console.log('[FinalScene] Fallback triggered - showing buttons without voice');
+      if (!showButton && !showExploreButton) {
+        setShowButton(true);
+        setTimeout(() => setShowExploreButton(true), 2000);
+      }
+    }, 5000);
+
+    return () => clearTimeout(fallbackTimer);
+  }, [audioState.voicePlayed, audioState.enabled, showButton, showExploreButton]);
 
   const handleStay = () => {
     console.log('[FinalScene] handleStay clicked');
